@@ -30,9 +30,9 @@ namespace concurrency
 template <typename TimeUnit>
 bool wait_for(const score::cpp::stop_token& token, const TimeUnit& timeout)
 {
-    std::mutex mtx;
+    score::cpp::compat::mutex mtx;
     InterruptibleConditionalVariable cv;
-    std::unique_lock<std::mutex> lock{mtx};
+    std::unique_lock<score::cpp::compat::mutex> lock{mtx};
 
     return cv.wait_for(lock, token, timeout, [&token]() {
         return token.stop_requested();
@@ -45,9 +45,9 @@ bool wait_for(const score::cpp::stop_token& token, const TimeUnit& timeout)
 template <typename TimeUnit>
 bool wait_until(const score::cpp::stop_token& token, const TimeUnit& time_point)
 {
-    std::mutex mtx;
+    score::cpp::compat::mutex mtx;
     InterruptibleConditionalVariable cv;
-    std::unique_lock<std::mutex> lock{mtx};
+    std::unique_lock<score::cpp::compat::mutex> lock{mtx};
 
     return cv.wait_until(lock, token, time_point, [&token]() {
         return token.stop_requested();

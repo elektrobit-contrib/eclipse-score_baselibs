@@ -86,7 +86,7 @@ std::size_t TextFormat::PutLogRawBufferData(const LogRawBuffer& data, score::cpp
                 std::array<char, 3> temporary_formatting_buffer{};
                 // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg) safe to use std::snprintf
                 std::ignore = std::snprintf(
-                    temporary_formatting_buffer.begin(), temporary_formatting_buffer.size(), "%02hhx", input);
+                    temporary_formatting_buffer.data(), temporary_formatting_buffer.size(), "%02hhx", input);
                 //  Take first two characters from temporary formatting buffer:
                 destination_iterator = std::copy_n(temporary_formatting_buffer.begin(), 2, destination_iterator);
             }

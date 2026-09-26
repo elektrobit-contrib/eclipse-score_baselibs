@@ -212,6 +212,8 @@ cc_library(
         "include/score/stop_token.hpp",
         "include/score/string.hpp",
         "include/score/string_view.hpp",
+        "include/score/thread_compat.hpp",
+        "include/score/exception_compat.hpp",
         "include/score/tuple.hpp",
         "include/score/type_map.hpp",
         "include/score/type_traits.hpp",

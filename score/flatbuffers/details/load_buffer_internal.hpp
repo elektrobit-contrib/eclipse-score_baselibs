@@ -21,6 +21,8 @@
 #include "score/os/stat_impl.h"
 #include "score/os/unistd.h"
 
+#include <score/exception_compat.hpp>
+
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
@@ -89,16 +91,17 @@ score::os::Result<score::cpp::blank> LoadBufferImpl(const OST& os,
 
     const auto file_size = static_cast<std::size_t>(stat_buf.st_size);
 
-    try
+    SCORE_CPP_TRY
     {
         data.resize(file_size);
     }
-    catch (const std::bad_alloc&)
+    SCORE_CPP_CATCH(std::bad_alloc, alloc_error)
     {
+        static_cast<void>(alloc_error);
         const auto err = score::os::Error::createFromErrno(ENOMEM);
         return close_fd(&err);
     }
-    catch (...)
+    SCORE_CPP_CATCH_ALL
     {  // potential custom exception
         const auto err = score::os::Error::createUnspecifiedError();
         return close_fd(&err);

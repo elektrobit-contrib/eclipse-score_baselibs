@@ -16,6 +16,7 @@
 ///
 
 #include <score/memory_resource.hpp>
+#include <score/exception_compat.hpp>
 
 #include <atomic>
 #include <new>
@@ -79,7 +80,7 @@ public:
     null_memory_resource_t() = default;
 
 protected:
-    void* do_allocate(std::size_t /*unused*/, std::size_t /*unused*/) override { throw std::bad_alloc{}; }
+    void* do_allocate(std::size_t /*unused*/, std::size_t /*unused*/) override { SCORE_CPP_THROW(std::bad_alloc{}); }
 
     void do_deallocate(void* /*unused*/, std::size_t /*unused*/, std::size_t /*unused*/) override
     {

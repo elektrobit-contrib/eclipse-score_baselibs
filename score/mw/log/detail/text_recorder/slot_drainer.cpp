@@ -117,13 +117,13 @@ score::cpp::expected<SlotDrainer::FlushResult, score::mw::log::detail::Error> Sl
 
 void SlotDrainer::PushBack(const SlotHandle& slot) noexcept
 {
-    const std::lock_guard<std::mutex> lock(context_mutex_);
+    const std::lock_guard<score::cpp::compat::mutex> lock(context_mutex_);
     circular_buffer_.push_back(slot);
 }
 
 void SlotDrainer::Flush() noexcept
 {
-    const std::lock_guard<std::mutex> lock(context_mutex_);
+    const std::lock_guard<score::cpp::compat::mutex> lock(context_mutex_);
     std::ignore = TryFlushSlots();
 }
 

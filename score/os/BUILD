@@ -184,6 +184,7 @@ cc_library(
     deps = [
         ":errno",
         ":object_seam",
+        "@score_baselibs//score/language/futurecpp",
     ],
 )
 

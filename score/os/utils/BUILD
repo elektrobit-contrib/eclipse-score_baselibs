@@ -104,6 +104,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     tags = ["FFI"],
     visibility = ["//visibility:public"],
+    deps = ["@score_baselibs//score/language/futurecpp"],
 )
 
 cc_library(

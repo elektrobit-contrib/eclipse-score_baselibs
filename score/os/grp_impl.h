@@ -17,6 +17,8 @@
 
 #include <grp.h>
 
+#include <score/thread_compat.hpp>
+
 #include <mutex>
 
 namespace score
@@ -37,7 +39,7 @@ class GrpImpl final : public Grp
 
     // The getgrent(), getgrgid(), and getgrnam() functions share the same static buffer.
     // https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.neutrino.lib_ref/topic/g/getgrnam.html
-    mutable std::mutex gr_buffer_mutex_{};
+    mutable score::cpp::compat::mutex gr_buffer_mutex_{};
 };
 
 }  // namespace os

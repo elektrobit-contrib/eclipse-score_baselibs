@@ -25,6 +25,7 @@
 #include <score/private/memory/voidify.hpp>
 
 #include <score/assert.hpp>
+#include <score/exception_compat.hpp>
 #include <score/utility.hpp>
 
 #include <algorithm>
@@ -212,12 +213,12 @@ public:
     inplace_vector(const inplace_vector& other) noexcept((MaxSize == 0) || std::is_nothrow_copy_constructible<T>::value)
         : base_t{}
     {
-        try
+        SCORE_CPP_TRY
         {
             this->set_size(other.size());
             score::cpp::ignore = std::uninitialized_copy_n(other.data(), other.size(), this->data());
         }
-        catch (...)
+        SCORE_CPP_CATCH_ALL
         {
             this->set_size(0U);
         }
@@ -230,13 +231,13 @@ public:
     {
         if (this != &other)
         {
-            try
+            SCORE_CPP_TRY
             {
                 score::cpp::ignore = std::destroy_n(this->data(), this->size());
                 this->set_size(other.size());
                 score::cpp::ignore = std::uninitialized_copy_n(other.data(), other.size(), this->data());
             }
-            catch (...)
+            SCORE_CPP_CATCH_ALL
             {
                 this->set_size(0U);
             }
@@ -248,12 +249,12 @@ public:
     inplace_vector(inplace_vector&& other) noexcept((MaxSize == 0) || std::is_nothrow_move_constructible<T>::value)
         : base_t{}
     {
-        try
+        SCORE_CPP_TRY
         {
             this->set_size(other.size());
             score::cpp::ignore = std::uninitialized_move_n(other.data(), other.size(), this->data());
         }
-        catch (...)
+        SCORE_CPP_CATCH_ALL
         {
             this->set_size(0U);
         }

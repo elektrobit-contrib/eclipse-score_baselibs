@@ -260,7 +260,7 @@ score::Result<void> score::json::JsonWriter::ToFile(const score::json::Object& j
 {
     return (file_sync_mode_ == FileSyncMode::kSynced)
                ? ToFileInternalAtomic(
-                     json_data, std::string_view{file_path.begin(), file_path.size()}, *file_factory, atomic_ownership_)
+                     json_data, std::string_view{file_path.data(), file_path.size()}, *file_factory, atomic_ownership_)
                : ToFileInternal(json_data, file_path, *file_factory);
 }
 
@@ -270,7 +270,7 @@ score::Result<void> score::json::JsonWriter::ToFile(const score::json::List& jso
 {
     return (file_sync_mode_ == FileSyncMode::kSynced)
                ? ToFileInternalAtomic(
-                     json_data, std::string_view{file_path.begin(), file_path.size()}, *file_factory, atomic_ownership_)
+                     json_data, std::string_view{file_path.data(), file_path.size()}, *file_factory, atomic_ownership_)
                : ToFileInternal(json_data, file_path, *file_factory);
 }
 
@@ -280,7 +280,7 @@ score::Result<void> score::json::JsonWriter::ToFile(const score::json::Any& json
 {
     return (file_sync_mode_ == FileSyncMode::kSynced)
                ? ToFileInternalAtomic(
-                     json_data, std::string_view{file_path.begin(), file_path.size()}, *file_factory, atomic_ownership_)
+                     json_data, std::string_view{file_path.data(), file_path.size()}, *file_factory, atomic_ownership_)
                : ToFileInternal(json_data, file_path, *file_factory);
 }
 

@@ -20,9 +20,12 @@
 #include "score/json/internal/model/object.h"
 #include "score/result/result.h"
 
+#include <fcntl.h>
+#include <unistd.h>
+
 #include <atomic>
+#include <cerrno>
 #include <cstdint>
-#include <fstream>
 #include <iostream>
 #include <iterator>
 #include <string>
@@ -30,14 +33,49 @@
 
 #include "score/json/json_parser.h"
 
+namespace
+{
+/// Reads the whole file with open()/read(): lisa-libcxx (EB corbos Linux for Safety Apps) has no std::ifstream.
+bool ReadFile(const std::string& file_name, std::string& content)
+{
+    const int fd{::open(file_name.c_str(), O_RDONLY | O_CLOEXEC)};
+    if (fd < 0)
+    {
+        return false;
+    }
+    constexpr std::size_t kChunkSize{4096U};
+    char chunk[kChunkSize];
+    bool success{true};
+    while (true)
+    {
+        const ssize_t count{::read(fd, chunk, kChunkSize)};
+        if (count > 0)
+        {
+            content.append(chunk, static_cast<std::size_t>(count));
+        }
+        else if ((count < 0) && (errno == EINTR))
+        {
+            continue;
+        }
+        else
+        {
+            success = (count == 0);
+            break;
+        }
+    }
+    static_cast<void>(::close(fd));
+    return success;
+}
+}  // namespace
+
 auto score::json::NlohmannParser::FromFile(const std::string_view file_path) -> score::Result<score::json::Any>
 {
     score::Result<score::json::Any> result = MakeUnexpected(Error::kParsingError);
     // read from file
     std::string file_name{std::string{file_path.data(), file_path.size()}};
-    std::ifstream file(file_name);
+    std::string file;
 
-    if (!file.is_open())
+    if (!ReadFile(file_name, file))
     {
         return MakeUnexpected(Error::kParsingError, "Failed to open file");
     }

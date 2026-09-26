@@ -22,11 +22,11 @@
 #define SCORE_LANGUAGE_FUTURECPP_LATCH_HPP
 
 #include <atomic>
-#include <condition_variable>
 #include <limits>
 #include <mutex>
 
 #include <score/assert.hpp>
+#include <score/thread_compat.hpp>
 
 namespace score::cpp
 {
@@ -83,7 +83,7 @@ public:
         {
             // See why we still need a lock and a second variable although `count_` is atomic:
             // https://embeddedartistry.com/blog/2022/01/10/remember-to-lock-around-all-stdcondition_variable-variables
-            std::unique_lock<std::mutex> lock{mutex_};
+            std::unique_lock<score::cpp::compat::mutex> lock{mutex_};
             done_ = true;
             cv_.notify_all();
         }
@@ -94,7 +94,7 @@ public:
     /// If it is zero already, returns immediately.
     void wait() const
     {
-        std::unique_lock<std::mutex> lock{mutex_};
+        std::unique_lock<score::cpp::compat::mutex> lock{mutex_};
         if (done_)
         {
             return;
@@ -107,7 +107,7 @@ public:
     /// Returns true only if the internal counter has reached zero.
     bool try_wait() const noexcept
     {
-        std::unique_lock<std::mutex> lock{mutex_, std::try_to_lock};
+        std::unique_lock<score::cpp::compat::mutex> lock{mutex_, std::try_to_lock};
         if (!lock.owns_lock())
         {
             return false;
@@ -130,13 +130,13 @@ public:
         {
             // See why we still need a lock and a second variable although `count_` is atomic:
             // https://embeddedartistry.com/blog/2022/01/10/remember-to-lock-around-all-stdcondition_variable-variables
-            std::unique_lock<std::mutex> lock{mutex_};
+            std::unique_lock<score::cpp::compat::mutex> lock{mutex_};
             done_ = true;
             cv_.notify_all();
         }
         else
         {
-            std::unique_lock<std::mutex> lock{mutex_};
+            std::unique_lock<score::cpp::compat::mutex> lock{mutex_};
             cv_.wait(lock, [&done = done_]() { return done; });
         }
     }
@@ -145,8 +145,8 @@ public:
     static constexpr std::ptrdiff_t max() noexcept { return std::numeric_limits<std::ptrdiff_t>::max(); }
 
 private:
-    mutable std::mutex mutex_;
-    mutable std::condition_variable cv_;
+    mutable score::cpp::compat::mutex mutex_;
+    mutable score::cpp::compat::condition_variable cv_;
     std::atomic<std::ptrdiff_t> count_;
     bool done_;
 };

@@ -15,10 +15,10 @@
 
 #include <score/optional.hpp>
 #include <score/stop_token.hpp>
+#include <score/thread_compat.hpp>
 
 #include <functional>
 #include <optional>
-#include <shared_mutex>
 #include <type_traits>
 
 namespace score::safecpp::details
@@ -66,7 +66,7 @@ class ScopeState final
         // synchronize the function itself.
         // coverity[autosar_cpp14_m0_1_9_violation : FALSE]
         // coverity[autosar_cpp14_m0_1_3_violation : FALSE]
-        std::shared_lock<std::shared_mutex> lock{expiration_mutex_};
+        score::cpp::compat::shared_lock<score::cpp::compat::shared_mutex> lock{expiration_mutex_};
 
         if (!expired_)
         {
@@ -76,7 +76,7 @@ class ScopeState final
     }
 
   private:
-    std::shared_mutex expiration_mutex_;
+    score::cpp::compat::shared_mutex expiration_mutex_;
     bool expired_;
     std::optional<score::cpp::stop_callback> expiration_callback_;
 };

@@ -23,6 +23,7 @@
 
 #include "score/callback.hpp"
 #include "score/expected.hpp"
+#include "score/thread_compat.hpp"
 
 #include <atomic>
 #include <mutex>
@@ -35,7 +36,7 @@ namespace concurrency
 namespace detail
 {
 using TypedBaseInterruptibleState =
-    score::concurrency::detail::BaseInterruptibleState<std::mutex,
+    score::concurrency::detail::BaseInterruptibleState<score::cpp::compat::mutex,
                                                        score::concurrency::InterruptibleConditionalVariable>;
 
 template <class>
@@ -135,7 +136,7 @@ class InterruptibleState final : public score::concurrency::detail::TypedBaseInt
     void AddContinuationCallback(ScopedContinuationCallback callback)
     {
         RegisterFuture();
-        std::unique_lock<std::mutex> lock{continuation_callback_mutex_};
+        std::unique_lock<score::cpp::compat::mutex> lock{continuation_callback_mutex_};
         if (triggered_)
         {
             lock.unlock();
@@ -162,7 +163,7 @@ class InterruptibleState final : public score::concurrency::detail::TypedBaseInt
             // iteration over continuation_callbacks_ during callback execution
             // coverity[autosar_cpp14_m0_1_3_violation]
             // coverity[autosar_cpp14_m0_1_9_violation]
-            std::lock_guard<std::mutex> lock{continuation_callback_mutex_};
+            std::lock_guard<score::cpp::compat::mutex> lock{continuation_callback_mutex_};
             triggered_ = true;
         }
         for (auto& callback : continuation_callbacks_)
@@ -175,7 +176,7 @@ class InterruptibleState final : public score::concurrency::detail::TypedBaseInt
     using score::concurrency::detail::TypedBaseInterruptibleState::BaseInterruptibleState;
     score::Result<Value> value_{MakeUnexpected(Error::kUnset)};
 
-    std::mutex continuation_callback_mutex_{};
+    score::cpp::compat::mutex continuation_callback_mutex_{};
     safecpp::Scope<> scope_{};
     // intentional usage; may generate more instantiations, but is harmless
     // coverity[autosar_cpp14_a5_1_7_violation]
@@ -236,7 +237,7 @@ class InterruptibleState<Value&> final : public score::concurrency::detail::Type
     void AddContinuationCallback(ScopedContinuationCallback callback)
     {
         RegisterFuture();
-        std::unique_lock<std::mutex> lock{continuation_callback_mutex_};
+        std::unique_lock<score::cpp::compat::mutex> lock{continuation_callback_mutex_};
         if (triggered_)
         {
             lock.unlock();
@@ -263,7 +264,7 @@ class InterruptibleState<Value&> final : public score::concurrency::detail::Type
             // iteration over continuation_callbacks_ during callback execution
             // coverity[autosar_cpp14_m0_1_3_violation]
             // coverity[autosar_cpp14_m0_1_9_violation]
-            std::lock_guard<std::mutex> lock{continuation_callback_mutex_};
+            std::lock_guard<score::cpp::compat::mutex> lock{continuation_callback_mutex_};
             triggered_ = true;
         }
         for (auto& callback : continuation_callbacks_)
@@ -276,7 +277,7 @@ class InterruptibleState<Value&> final : public score::concurrency::detail::Type
     using score::concurrency::detail::TypedBaseInterruptibleState::BaseInterruptibleState;
     score::Result<std::reference_wrapper<Value>> value_{MakeUnexpected(Error::kUnset)};
 
-    std::mutex continuation_callback_mutex_{};
+    score::cpp::compat::mutex continuation_callback_mutex_{};
     safecpp::Scope<> scope_{};
     std::vector<ScopedContinuationCallback> continuation_callbacks_{};
     bool triggered_{false};
@@ -307,7 +308,7 @@ class InterruptibleState<void> final : public score::concurrency::detail::TypedB
     using score::concurrency::detail::TypedBaseInterruptibleState::BaseInterruptibleState;
     score::Result<void> value_{};
 
-    std::mutex continuation_callback_mutex_{};
+    score::cpp::compat::mutex continuation_callback_mutex_{};
     safecpp::Scope<> scope_{};
     // intentional usage; may generate more instantiations, but is harmless
     // coverity[autosar_cpp14_a5_1_7_violation]

@@ -21,6 +21,7 @@
 
 #include <score/circular_buffer.hpp>
 #include <score/span.hpp>
+#include <score/thread_compat.hpp>
 
 #include <memory>
 #include <mutex>
@@ -67,7 +68,8 @@ class SlotDrainer
 
     std::shared_ptr<CircularAllocator<LogRecord>> allocator_;
     std::unique_ptr<IMessageBuilder> message_builder_;
-    std::mutex context_mutex_;
+    // compat::mutex: a contended std::mutex sleeps in futex, which HI applications must not call.
+    score::cpp::compat::mutex context_mutex_;
     // used in circular_buffer_ declaration
     // coverity[autosar_cpp14_a0_1_1_violation : FALSE]
     static constexpr std::size_t kMaxCircularBufferSize = 1024UL;

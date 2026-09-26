@@ -13,6 +13,8 @@
 #ifndef SCORE_LIB_OS_UTILS_HIGH_RESOLUTION_STEADY_CLOCK_H
 #define SCORE_LIB_OS_UTILS_HIGH_RESOLUTION_STEADY_CLOCK_H
 
+#include <score/thread_compat.hpp>
+
 #include <chrono>
 
 namespace score
@@ -44,7 +46,8 @@ class HighResolutionSteadyClock
     using UnderlyingClock = std::chrono::high_resolution_clock;
 // coverity[autosar_cpp14_a16_0_1_violation], see above rationale
 #else
-    using UnderlyingClock = std::chrono::steady_clock;
+    // compat::steady_clock is std::chrono::steady_clock, or clock_gettime(CLOCK_MONOTONIC) for libc++ without it.
+    using UnderlyingClock = score::cpp::compat::steady_clock;
 // coverity[autosar_cpp14_a16_0_1_violation], see above rationale
 #endif
     // Suppress "AUTOSAR C++14 A0-1-1" rule finding. This rule states: "A project shall not contain instances of

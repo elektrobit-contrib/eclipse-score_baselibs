@@ -185,8 +185,13 @@ protected:
 
     bool do_is_equal(const memory_resource& other) const noexcept override
     {
+#if defined(__cpp_rtti) || defined(__GXX_RTTI)
         resource_adaptor_impl const* p = dynamic_cast<resource_adaptor_impl const*>(&other);
         return (p != nullptr) && (allocator_ == p->allocator_);
+#else
+        // Without RTTI the dynamic type of other cannot be checked; only identity compares equal.
+        return this == &other;
+#endif
     }
 
 private:

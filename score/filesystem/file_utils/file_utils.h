@@ -17,6 +17,8 @@
 #include "score/filesystem/filestream/i_file_factory.h"
 #include "score/filesystem/i_standard_filesystem.h"
 
+#include <score/thread_compat.hpp>
+
 #include <mutex>
 
 namespace score
@@ -49,7 +51,7 @@ class FileUtils final : public IFileUtils
                             const std::int64_t creation_retry_factor,
                             std::uint32_t creation_retry_counter) const noexcept;
 
-    mutable std::mutex groupname_mutex_;
+    mutable score::cpp::compat::mutex groupname_mutex_;
 
     IStandardFilesystem& standard_filesystem_;
     IFileFactory& file_factory_;

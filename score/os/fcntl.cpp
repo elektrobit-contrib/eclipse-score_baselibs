@@ -12,6 +12,7 @@
  ********************************************************************************/
 #include "score/os/fcntl_impl.h"
 
+#include <sys/file.h>  // LOCK_*: glibc gets them via <fcntl.h>, musl does not
 #include <type_traits>
 
 // Note 1

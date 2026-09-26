@@ -33,6 +33,7 @@ cc_library(
         "@score_baselibs//score/filesystem:error",
         "@score_baselibs//score/filesystem:path",
         "@score_baselibs//score/filesystem:standard_filesystem",
+        "@score_baselibs//score/language/futurecpp",
         "@score_baselibs//score/os:fcntl",
         "@score_baselibs//score/os:grp",
         "@score_baselibs//score/os:object_seam",

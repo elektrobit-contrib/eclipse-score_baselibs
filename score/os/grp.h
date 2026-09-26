@@ -18,6 +18,7 @@
 
 #include <score/expected.hpp>
 
+#include <sys/types.h>
 #include <cstdint>
 
 namespace score

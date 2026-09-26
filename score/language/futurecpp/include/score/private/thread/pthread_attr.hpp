@@ -22,6 +22,7 @@
 #define SCORE_LANGUAGE_FUTURECPP_PRIVATE_THREAD_PTHREAD_ATTR_HPP
 
 #include <score/assert.hpp>
+#include <score/exception_compat.hpp>
 
 #include <pthread.h>
 #include <sched.h>
@@ -45,7 +46,7 @@ public:
         const int status{::pthread_attr_init(&native_handle_)};
         if (status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_attr_init"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_attr_init"});
         }
     }
 
@@ -70,7 +71,7 @@ public:
         const int status{::pthread_attr_setstacksize(&native_handle_, stack_size)};
         if (status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_attr_setstacksize"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_attr_setstacksize"});
         }
     }
 
@@ -92,24 +93,24 @@ public:
         ::sched_param param{};
         if (const int status{::pthread_getschedparam(::pthread_self(), &policy, &param)}; status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_getschedparam"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_getschedparam"});
         }
 
         param.sched_priority = priority;
 
         if (const int status{::pthread_attr_setinheritsched(&native_handle_, PTHREAD_EXPLICIT_SCHED)}; status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_attr_setinheritsched"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_attr_setinheritsched"});
         }
 
         if (const int status{::pthread_attr_setschedpolicy(&native_handle_, policy)}; status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_attr_setschedpolicy"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_attr_setschedpolicy"});
         }
 
         if (const int status{::pthread_attr_setschedparam(&native_handle_, &param)}; status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_attr_setschedparam"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_attr_setschedparam"});
         }
     }
 

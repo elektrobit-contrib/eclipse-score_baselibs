@@ -26,6 +26,7 @@
 #include <score/private/utility/ignore.hpp>
 
 #include <score/assert.hpp>
+#include <score/exception_compat.hpp>
 #include <score/utility.hpp>
 
 #include <algorithm>
@@ -182,14 +183,14 @@ public:
     /// \brief Copy construction from circular_buffer.
     circular_buffer(const circular_buffer& other) noexcept(std::is_nothrow_copy_constructible<T>::value) : base_t{}
     {
-        try
+        SCORE_CPP_TRY
         {
             base_t::set_tail(other.tail());
             base_t::set_head(other.head());
             base_t::set_size(other.size());
             score::cpp::ignore = std::uninitialized_copy(std::cbegin(other), std::cend(other), std::begin(*this));
         }
-        catch (...)
+        SCORE_CPP_CATCH_ALL
         {
             base_t::set_tail(0U);
             base_t::set_head(0U);
@@ -200,14 +201,14 @@ public:
     /// \brief Move construction from circular_buffer.
     circular_buffer(circular_buffer&& other) noexcept(std::is_nothrow_move_constructible<T>::value) : base_t{}
     {
-        try
+        SCORE_CPP_TRY
         {
             base_t::set_tail(other.tail());
             base_t::set_head(other.head());
             base_t::set_size(other.size());
             score::cpp::ignore = std::uninitialized_move(std::begin(other), std::end(other), std::begin(*this));
         }
-        catch (...)
+        SCORE_CPP_CATCH_ALL
         {
             base_t::set_tail(0U);
             base_t::set_head(0U);
@@ -220,7 +221,7 @@ public:
     {
         if (this != &rhs)
         {
-            try
+            SCORE_CPP_TRY
             {
                 clear();
                 base_t::set_head(rhs.head());
@@ -228,7 +229,7 @@ public:
                 base_t::set_size(rhs.size());
                 score::cpp::ignore = std::uninitialized_copy(std::begin(rhs), std::end(rhs), std::begin(*this));
             }
-            catch (...)
+            SCORE_CPP_CATCH_ALL
             {
                 base_t::set_head(0U);
                 base_t::set_tail(0U);
@@ -243,7 +244,7 @@ public:
     {
         if (this != &rhs)
         {
-            try
+            SCORE_CPP_TRY
             {
                 clear();
                 base_t::set_head(rhs.head());
@@ -251,7 +252,7 @@ public:
                 base_t::set_size(rhs.size());
                 score::cpp::ignore = std::uninitialized_move(std::begin(rhs), std::end(rhs), std::begin(*this));
             }
-            catch (...)
+            SCORE_CPP_CATCH_ALL
             {
                 base_t::set_head(0U);
                 base_t::set_tail(0U);

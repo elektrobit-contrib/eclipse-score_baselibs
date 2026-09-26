@@ -14,9 +14,10 @@
 #ifndef SCORE_MW_LOG_COMMON_H
 #define SCORE_MW_LOG_COMMON_H
 
+#include <array>
+#include <cstdint>
+#include <ratio>
 #include <string_view>
-#include <typeindex>
-#include <unordered_map>
 
 namespace score
 {
@@ -27,24 +28,48 @@ namespace log
 
 namespace detail
 {
-using PeriodSuffixMap = std::unordered_map<std::type_index, std::string_view>;
+struct PeriodSuffix
+{
+    std::intmax_t num;
+    std::intmax_t den;
+    std::string_view suffix;
+};
 
-extern const PeriodSuffixMap kPeriodToSuffix;
+// Keyed by the reduced ratio instead of std::type_index, so that it also works with -fno-rtti.
+inline constexpr std::array<PeriodSuffix, 19> kPeriodToSuffix{{{std::atto::num, std::atto::den, "as"},
+                                                               {std::femto::num, std::femto::den, "fs"},
+                                                               {std::pico::num, std::pico::den, "ps"},
+                                                               {std::nano::num, std::nano::den, "ns"},
+                                                               {std::micro::num, std::micro::den, "μs"},
+                                                               {std::milli::num, std::milli::den, "ms"},
+                                                               {std::centi::num, std::centi::den, "cs"},
+                                                               {std::deci::num, std::deci::den, "ds"},
+                                                               {1, 1, "s"},
+                                                               {std::deca::num, std::deca::den, "das"},
+                                                               {std::hecto::num, std::hecto::den, "hs"},
+                                                               {std::kilo::num, std::kilo::den, "ks"},
+                                                               {std::mega::num, std::mega::den, "Ms"},
+                                                               {std::giga::num, std::giga::den, "Gs"},
+                                                               {std::tera::num, std::tera::den, "Ts"},
+                                                               {std::peta::num, std::peta::den, "Ps"},
+                                                               {std::exa::num, std::exa::den, "Es"},
+                                                               {60, 1, "min"},
+                                                               {3600, 1, "h"}}};
 }  // namespace detail
 
 template <typename Period>
 std::string_view DurationUnitSuffix() noexcept
 {
-    auto result = detail::kPeriodToSuffix.find(typeid(typename Period::type));
-    if (result != detail::kPeriodToSuffix.end())  // LCOV_EXCL_BR_LINE : else branch cannot be reached
+    using Reduced = typename Period::type;
+    for (const auto& entry : detail::kPeriodToSuffix)
     {
-        return result->second;
+        if ((entry.num == Reduced::num) && (entry.den == Reduced::den))
+        {
+            return entry.suffix;
+        }
     }
-    else
-    {
-        // should never reach here
-        return std::string_view{"not support unit"};  // LCOV_EXCL_LINE : unreachable
-    }
+    // should never reach here
+    return std::string_view{"not support unit"};  // LCOV_EXCL_LINE : unreachable
 }
 
 }  // namespace log

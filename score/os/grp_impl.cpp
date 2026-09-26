@@ -34,7 +34,7 @@ score::cpp::expected<GroupBuffer, Error> GrpImpl::getgrnam(const std::string& gr
         /* KW_SUPPRESS_END:MISRA.USE.EXPANSION:Using library-defined macro to ensure correct operation */
     }
 
-    std::lock_guard<std::mutex> lock{gr_buffer_mutex_};
+    std::lock_guard<score::cpp::compat::mutex> lock{gr_buffer_mutex_};
     /* KW_SUPPRESS_START:MISRA.USE.EXPANSION:Using library-defined macro to ensure correct operation */
     // Suppress "AUTOSAR C++14 M19-3-1", The rule states: "The error indicator errno shall not be used."
     // Using library-defined macro to ensure correct operation.

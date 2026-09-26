@@ -16,13 +16,13 @@
 #include "score/concurrency/destruction_guard.h"
 
 #include <score/stop_token.hpp>
+#include <score/thread_compat.hpp>
 #include <score/utility.hpp>
 
 #include <atomic>
 #include <chrono>
-#include <condition_variable>
 #include <cstdint>
-#include <thread>
+#include <mutex>
 
 namespace score
 {
@@ -112,7 +112,7 @@ class InterruptibleConditionalVariableBasic
     {
         while (entry_counter_ != 0u)
         {
-            std::this_thread::yield();
+            score::cpp::compat::this_thread::yield();
         }
     }
     InterruptibleConditionalVariableBasic(const InterruptibleConditionalVariableBasic&) = delete;
@@ -188,13 +188,13 @@ class InterruptibleConditionalVariableBasic
     /// \param abs_time an object of type std::chrono::time_point representing the time when to stop waiting
     /// \return by default true, false otherwise (i.e. on interrupt)
     template <class Lockable, class Clock, class Duration>
-    std::cv_status wait_until(Lockable& lock,
-                              const score::cpp::stop_token& token,
-                              const std::chrono::time_point<Clock, Duration>& abs_time)
+    score::cpp::compat::cv_status wait_until(Lockable& lock,
+                                             const score::cpp::stop_token& token,
+                                             const std::chrono::time_point<Clock, Duration>& abs_time)
     {
         if (Clock::now() >= abs_time)
         {
-            return std::cv_status::timeout;
+            return score::cpp::compat::cv_status::timeout;
         }
 
         // coverity[autosar_cpp14_m0_1_9_violation] false-positive
@@ -202,7 +202,7 @@ class InterruptibleConditionalVariableBasic
         DestructionGuard guard_destruction{entry_counter_};
         if (token.stop_requested())
         {
-            return std::cv_status::no_timeout;
+            return score::cpp::compat::cv_status::no_timeout;
         }
 
         // coverity[autosar_cpp14_m0_1_9_violation] false-positive
@@ -214,11 +214,11 @@ class InterruptibleConditionalVariableBasic
         const auto wait_successful = wait_until_impl(lock, token, abs_time);
         if (wait_successful)
         {
-            return std::cv_status::timeout;
+            return score::cpp::compat::cv_status::timeout;
         }
         else
         {
-            return std::cv_status::no_timeout;
+            return score::cpp::compat::cv_status::no_timeout;
         }
     }
 
@@ -302,7 +302,7 @@ class InterruptibleConditionalVariableBasic
                   const std::chrono::duration<Rep, Period>& rel_time,
                   Predicate stop_waiting)
     {
-        const auto abs_time = std::chrono::steady_clock::now() + rel_time;
+        const auto abs_time = score::cpp::compat::steady_clock::now() + rel_time;
         // Suppress "AUTOSAR C++14 A5-1-4" rule finding: "A lambda expression object shall not outlive any of its
         // reference-captured objects.".
         // Predicate "stop_waiting" is passed by move-semantic to wait_until(), all dangling references that
@@ -345,7 +345,8 @@ class InterruptibleConditionalVariableBasic
     std::atomic<std::uint32_t> entry_counter_;
 };
 
-using InterruptibleConditionalVariable = InterruptibleConditionalVariableBasic<std::mutex, std::condition_variable>;
+using InterruptibleConditionalVariable =
+    InterruptibleConditionalVariableBasic<score::cpp::compat::mutex, score::cpp::compat::condition_variable>;
 
 }  // namespace concurrency
 }  // namespace score

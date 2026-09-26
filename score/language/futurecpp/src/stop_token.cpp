@@ -19,6 +19,7 @@
 #include <score/stop_token.hpp>
 
 #include <score/private/thread/this_thread.hpp>
+#include <score/thread_compat.hpp>
 #include <mutex>
 #include <score/assert.hpp>
 
@@ -29,7 +30,7 @@ namespace detail
 
 void stop_state::register_callback(stop_callback* const cb)
 {
-    std::unique_lock<std::mutex> lock{callback_mutex_};
+    std::unique_lock<score::cpp::compat::mutex> lock{callback_mutex_};
     SCORE_LANGUAGE_FUTURECPP_PRECONDITION_PRD(!cb->already_started_executing_);
     SCORE_LANGUAGE_FUTURECPP_PRECONDITION_PRD(cb->prev_ == nullptr);
     SCORE_LANGUAGE_FUTURECPP_PRECONDITION_PRD(cb->next_ == nullptr);
@@ -71,7 +72,7 @@ void stop_state::register_callback(stop_callback* const cb)
     }
 }
 
-void stop_state::execute(std::unique_lock<std::mutex>& guard, stop_callback* const cb)
+void stop_state::execute(std::unique_lock<score::cpp::compat::mutex>& guard, stop_callback* const cb)
 {
     SCORE_LANGUAGE_FUTURECPP_PRECONDITION_PRD(cb->callback_id_ != 0U);
     SCORE_LANGUAGE_FUTURECPP_PRECONDITION_PRD(currently_executing_callback_ == 0U);
@@ -95,7 +96,7 @@ void stop_state::deregister_callback(stop_callback* const cb)
         return;
     }
 
-    std::unique_lock<std::mutex> lock{callback_mutex_};
+    std::unique_lock<score::cpp::compat::mutex> lock{callback_mutex_};
     if ((cb->executed_by_ != score::cpp::this_thread::get_id()) && (cb->executed_by_ != score::cpp::thread::id{}))
     {
         // callback executed by other thread, wait
@@ -141,7 +142,7 @@ bool stop_state::request_stop()
 
 void stop_state::notify_registered_callbacks()
 {
-    std::unique_lock<std::mutex> guard{callback_mutex_};
+    std::unique_lock<score::cpp::compat::mutex> guard{callback_mutex_};
     auto* cb = first_callback_;
     while (cb != nullptr)
     {

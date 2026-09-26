@@ -37,6 +37,7 @@
 #include <score/private/utility/ignore.hpp>
 #include <score/private/utility/make_offset_index_sequence.hpp>
 #include <score/apply.hpp>
+#include <score/exception_compat.hpp>
 #include <score/stop_token.hpp>
 #include <score/string.hpp>
 #include <score/type_traits.hpp>
@@ -253,7 +254,7 @@ public:
 
         if (status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_join"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_join"});
         }
     }
 
@@ -278,7 +279,7 @@ public:
 
         if (status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_detach"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_detach"});
         }
     }
 
@@ -393,7 +394,7 @@ private:
 
         if (status != 0)
         {
-            throw std::system_error{status, std::system_category(), "pthread_create"};
+            SCORE_CPP_THROW(std::system_error{status, std::system_category(), "pthread_create"});
         }
 
         score::cpp::ignore = p.release(); // ownership was transferred to start_routine()

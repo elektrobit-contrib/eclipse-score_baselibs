@@ -44,7 +44,11 @@ inline constexpr T HandleAddOverflow(T left, T right) noexcept
     // Check if adding 'right' to 'left' would exceed T's maximum value.
     if (left > std::numeric_limits<T>::max() - right)  // LCOV_EXCL_BR_LINE : false positive, true case tested in ut
     {
+#if defined(__cpp_rtti) || defined(__GXX_RTTI)
         std::cout << "Overflow would occur, clamp to max size of type " << typeid(T).name() << "\n";
+#else
+        std::cout << "Overflow would occur, clamp to max size of type\n";
+#endif
 
         return std::numeric_limits<T>::max();
     }

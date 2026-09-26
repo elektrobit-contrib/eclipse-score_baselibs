@@ -16,9 +16,9 @@
 
 void score::concurrency::wait_until_stop_requested(const score::cpp::stop_token& token)
 {
-    std::mutex mtx;
+    score::cpp::compat::mutex mtx;
     InterruptibleConditionalVariable cv;
-    std::unique_lock<std::mutex> lock(mtx);
+    std::unique_lock<score::cpp::compat::mutex> lock(mtx);
 
     score::cpp::ignore = cv.wait(lock, token, []() {
         return false;

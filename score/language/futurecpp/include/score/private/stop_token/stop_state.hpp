@@ -23,8 +23,9 @@
 #ifndef SCORE_LANGUAGE_FUTURECPP_PRIVATE_STOP_TOKEN_STOP_STATE_HPP
 #define SCORE_LANGUAGE_FUTURECPP_PRIVATE_STOP_TOKEN_STOP_STATE_HPP
 
+#include <score/thread_compat.hpp>
+
 #include <atomic>
-#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
@@ -102,17 +103,17 @@ private:
     ///
     /// \param guard The guard that will be unlocked while executing cb
     /// \param cb The callback that will be executed
-    void execute(std::unique_lock<std::mutex>& guard, stop_callback* const cb);
+    void execute(std::unique_lock<score::cpp::compat::mutex>& guard, stop_callback* const cb);
 
     std::atomic<bool> stop_requested_{false};
-    std::mutex callback_mutex_{};
+    score::cpp::compat::mutex callback_mutex_{};
     stop_callback* first_callback_{nullptr};
     std::atomic<std::size_t> associated_sources_{0};
 
     stop_callback_id currently_executing_callback_{default_stop_callback_id}; // default id: no callback is executing
                                                                               // other id: the executed callback's id
     stop_callback_id next_callback_id_{1};
-    std::condition_variable wakeup_{};
+    score::cpp::compat::condition_variable wakeup_{};
 };
 
 } // namespace detail

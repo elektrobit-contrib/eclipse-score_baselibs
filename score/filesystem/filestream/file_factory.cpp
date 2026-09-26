@@ -20,12 +20,13 @@
 #include "score/os/unistd.h"
 
 #include <score/assert.hpp>
+#include <score/jthread.hpp>
+#include <score/thread_compat.hpp>
 #include <score/utility.hpp>
 
 #include <chrono>
 #include <iomanip>
 #include <sstream>
-#include <thread>
 
 namespace score::filesystem
 {
@@ -101,8 +102,9 @@ OpenFlags IosOpenModeToOpenFlags(const std::ios_base::openmode mode) noexcept
 
 std::string ComposeTempFilename(std::string original_filename) noexcept
 {
-    const auto tid = std::hash<std::thread::id>{}(std::this_thread::get_id());
-    const auto now = std::chrono::steady_clock::now();
+    // futurecpp's pthread-based thread id: std::thread::id does not exist without libc++ thread support.
+    const auto tid = std::hash<score::cpp::thread::id>{}(score::cpp::this_thread::get_id());
+    const auto now = score::cpp::compat::steady_clock::now();
     const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
     const auto ticks = static_cast<uint64_t>(duration.count());
     return details::ComposeTempFilename(original_filename, tid, ticks);
